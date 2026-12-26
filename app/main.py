@@ -12,6 +12,8 @@ from pathlib import Path
 
 import joblib
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from src.features import ForecastInputError
@@ -21,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 MODEL_PATH = ROOT / "models" / "pm25_model.joblib"
 METADATA_PATH = ROOT / "models" / "metadata.json"
+WEB_PATH = ROOT / "app" / "web"
+DEMO_EXAMPLE_PATH = ROOT / "reports" / "api_example.json"
 
 
 class HistoryDay(BaseModel):
@@ -85,6 +89,54 @@ app = FastAPI(
     ),
     version="1.0.0",
 )
+
+
+_DEMO_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+}
+
+
+@app.get("/", include_in_schema=False)
+def demo_home() -> FileResponse:
+    return FileResponse(
+        WEB_PATH / "index.html",
+        media_type="text/html",
+        headers={**_DEMO_HEADERS, "Cache-Control": "no-cache"},
+    )
+
+
+@app.get("/demo-config", include_in_schema=False)
+def demo_config() -> dict:
+    """Public historical fixture and curated model facts; never query live providers."""
+    if not DEMO_EXAMPLE_PATH.is_file():
+        raise HTTPException(status_code=503, detail="Documented sample unavailable.")
+    example = json.loads(DEMO_EXAMPLE_PATH.read_text(encoding="utf-8"))
+    return {
+        "sample": example["request"],
+        "sample_actual_pm25": example["actual_pm25"],
+        "sample_note": example["note"],
+        "cities": METADATA["cities"],
+        "model": {
+            key: METADATA[key]
+            for key in (
+                "best_model",
+                "train_date_min",
+                "train_date_max",
+                "test_date_min",
+                "test_date_max",
+                "n_train",
+                "n_test",
+                "comparison",
+            )
+        },
+    }
+
+
+app.mount("/demo-assets", StaticFiles(directory=WEB_PATH), name="demo_assets")
 
 
 @app.get("/health", response_model=HealthResponse)

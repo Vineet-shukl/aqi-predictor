@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>India PM2.5 Lab | Historical air-quality forecasting</title>
+<meta name="description" content="Replay a documented Indian city-day PM2.5 ML forecast or provide dated pollution observations. An educational historical model demo, not current air-quality data.">
+<link rel="canonical" href="https://aqi-predictor-ehlp.onrender.com/">
+<meta name="theme-color" content="#132d40">
+<link rel="icon" type="image/svg+xml" href="/demo-assets/mark.svg">
+<link rel="stylesheet" href="/demo-assets/demo.css">
+<script src="/demo-assets/demo.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to forecast workspace</a>
+<header class="top">
+  <nav aria-label="Main navigation">
+    <a class="brand" href="/"><img src="/demo-assets/mark.svg" width="40" height="40" alt=""><span><strong>PM2.5 Lab</strong><small>INDIA · ML DEMO</small></span></a>
+    <div class="navlinks"><a href="#evidence">Model evidence</a><a href="/docs">API docs</a><a href="https://github.com/Vineet-shukl/aqi-predictor">Source ↗</a></div>
+  </nav>
+</header>
+<main class="shell">
+  <section class="hero" aria-labelledby="hero-title">
+    <div><p class="eyebrow">HISTORICAL AIR QUALITY · MACHINE LEARNING</p>
+      <h1 id="hero-title">A closer look at next-day PM2.5 forecasting.</h1>
+      <p>Replay a documented forecast from historical Indian city-day observations, or enter your own dated measurements to see how the trained model responds.</p>
+      <a class="button hero-button" href="#workspace">Explore the forecast <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 360 210" xmlns="http://www.w3.org/2000/svg">
+        <g fill="none" stroke="#98cbcf" stroke-width="1" opacity=".23"><path d="M10 45h340M10 85h340M10 125h340M10 165h340"/><path d="M42 18v174M92 18v174M142 18v174M192 18v174M242 18v174M292 18v174"/></g>
+        <path d="M12 152C45 142 57 98 91 108S124 153 147 137 178 58 210 76 249 126 275 112 311 45 345 61" fill="none" stroke="#77d7c3" stroke-width="5" stroke-linecap="round"/>
+        <path d="M12 152C45 142 57 98 91 108S124 153 147 137 178 58 210 76 249 126 275 112 311 45 345 61V190H12Z" fill="#4cb59d" opacity=".13"/>
+        <g fill="#d9eee1"><circle cx="91" cy="108" r="5"/><circle cx="147" cy="137" r="5"/><circle cx="210" cy="76" r="5"/><circle cx="275" cy="112" r="5"/></g>
+        <circle cx="345" cy="61" r="8" fill="#e9c77a" stroke="#133746" stroke-width="3"/>
+        <text x="12" y="206" fill="#c2e2e0" font-size="11" font-family="sans-serif">CONCEPTUAL MODEL FLOW · NOT A DATA CHART</text>
+      </svg>
+    </div>
+  </section>
+  <aside class="notice" role="note"><strong>Historical model, not a live AQI service.</strong> Training data covers 2015–2020. Predictions are educational estimates and the AQI number is only the PM2.5 sub-index, not the complete multi-pollutant AQI. Do not use this for health or safety decisions. Check <a href="https://cpcb.nic.in/">official CPCB information</a> for current conditions.</aside>
+  <section id="workspace" class="workspace" aria-label="Forecast workspace">
+    <div class="card input-card">
+      <div class="section-kicker"><span>01</span> Select observations</div>
+      <h2>Forecast workspace</h2>
+      <div class="mode-switch" role="group" aria-label="Input mode">
+        <button id="sample-mode" type="button" aria-pressed="true">Recorded example</button>
+        <button id="custom-mode" type="button" aria-pressed="false">My observations</button>
+      </div>
+      <p id="mode-note" class="muted">Loading documented example…</p>
+      <noscript><p>This interactive demo requires JavaScript. The documented model and API are available via <a href="/docs">API docs</a> and <a href="https://github.com/Vineet-shukl/aqi-predictor">source</a>.</p></noscript>
+      <form id="forecast-form">
+        <div class="fields">
+          <label for="city">City<select id="city" disabled required><option value="">Loading…</option></select></label>
+          <label for="forecast-date">Forecast date<input id="forecast-date" type="date" required disabled></label>
+        </div>
+        <section id="custom-history" hidden>
+          <label for="history-input">Dated observations (CSV)</label>
+          <p class="muted small">Required: date and PM2.5 (µg/m³). Optional columns: pm10, no, no2, co, so2, o3. Use YYYY-MM-DD; include the day immediately before your forecast date. Maximum 60 calendar days.</p>
+          <textarea id="history-input" rows="7" spellcheck="false" placeholder="date,pm25,pm10,no,no2,co,so2,o3&#10;YYYY-MM-DD,50,,,,,,"></textarea>
+          <button type="button" id="preview-history" class="button secondary">Preview observations</button>
+        </section>
+        <section class="history" aria-label="Input history">
+          <div class="history-head"><h3>Input PM2.5 history</h3><span id="history-label" class="tag">No observations yet</span></div>
+          <svg id="history-chart" viewBox="0 0 620 200" role="img" aria-label="PM2.5 observations history; see the values table below" hidden></svg>
+          <p id="empty-history" class="muted small">The chart appears when valid observations are available.</p>
+          <details id="history-details" hidden><summary>View exact daily values</summary><div class="table-wrap"><table><caption class="sr-only">Daily PM2.5 observations in micrograms per cubic metre</caption><thead><tr><th scope="col">Date</th><th scope="col">PM2.5 µg/m³</th></tr></thead><tbody id="history-body"></tbody></table></div></details>
+        </section>
+        <p class="status" id="form-status" role="status" aria-live="polite"></p>
+        <button type="submit" id="run-forecast" class="button primary" disabled>Run forecast <span aria-hidden="true">→</span></button>
+      </form>
+    </div>
+    <div class="card result-card">
+      <div class="section-kicker"><span>02</span> Read the estimate</div>
+      <h2>Model output</h2>
+      <div id="result-empty" class="result-empty">
+        <div class="result-mark" aria-hidden="true"><svg viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="2.5"><path d="M8 35V13m0 22h32M13 29l8-10 8 5 10-12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="39" cy="12" r="3"/></svg></div>
+        <h3>Ready when you are.</h3><p>Run the forecast to calculate an estimate from your selected inputs.</p>
+      </div>
+      <section id="result" aria-live="polite" hidden>
+        <p id="result-location" class="muted"></p>
+        <div class="forecast-value"><span id="prediction"></span> <small>µg/m³</small></div>
+        <p class="metric-label">Predicted PM2.5</p>
+        <div class="subindex"><span>PM2.5 AQI sub-index</span><strong id="subindex-value"></strong><span id="category" class="category"></span></div>
+        <p class="small">The category refers to PM2.5 only, not the full official AQI.</p>
+        <div id="actual-card" class="sample-actual" hidden><span>Recorded actual value for this held-out example</span><strong id="actual-value"></strong><small>One historical result is not a measure of overall model accuracy.</small></div>
+        <p id="result-model" class="muted small"></p>
+      </section>
+    </div>
+  </section>
+  <section id="evidence" class="card evidence">
+    <div class="section-kicker"><span>03</span> Evaluate the approach</div>
+    <h2>What the model actually demonstrates</h2>
+    <p>The model forecasts next-day PM2.5 from prior daily pollution readings and calendar features. Compare it with a naive persistence baseline: yesterday's PM2.5 as tomorrow's prediction.</p>
+    <div class="metric-grid">
+      <article><span>Random forest · holdout RMSE</span><strong id="rf-rmse">—</strong><small>µg/m³, lower is better</small></article>
+      <article><span>Persistence · holdout RMSE</span><strong id="baseline-rmse">—</strong><small>µg/m³, lower is better</small></article>
+      <article><span>Held-out city-day rows</span><strong id="test-rows">—</strong><small id="test-dates">Loading evaluation window</small></article>
+    </div>
+    <p id="evidence-note" class="muted">Loading model metadata…</p>
+    <p class="small">Data: <a href="https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india">CPCB city-day dataset, 2015–2020</a>. Random forest selected by test RMSE; this exploratory comparison is not an independent future validation. Forecasting a different period may perform differently.</p>
+    <a href="https://github.com/Vineet-shukl/aqi-predictor">Read methodology and reproducibility notes ↗</a>
+  </section>
+</main>
+<footer><span>India PM2.5 Lab · Historical ML demo by Vineet Shukla</span><a href="https://vineetshukla.me/">Developer portfolio ↗</a></footer>
+</body>
+</html>

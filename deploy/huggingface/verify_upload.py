@@ -1,4 +1,4 @@
-"""Check that the Space upload set can serve /health and /predict by itself."""
+"""Check that the Space upload set can serve the demo, /health and /predict by itself."""
 
 from __future__ import annotations
 
@@ -118,6 +118,9 @@ def serve_and_check(staging: Path, root: Path, port: int) -> None:
             raise RuntimeError(f"Unexpected n_cities: {health}")
         if health["target"] != metadata["target"]:
             raise RuntimeError(f"Unexpected target: {health}")
+        demo_status, demo = _curl_json("GET", f"{base}/demo-config")
+        if demo_status != 200 or demo["sample"] != example["request"]:
+            raise RuntimeError("Staged browser demo did not ship the documented historical example")
         status, predicted = _curl_json("POST", f"{base}/predict", request_path)
         if status != 200:
             raise RuntimeError(f"/predict returned HTTP {status}: {predicted}")
@@ -128,7 +131,7 @@ def serve_and_check(staging: Path, root: Path, port: int) -> None:
         raise RuntimeError(f"{exc}\nserver log:\n{logs}") from None
     else:
         _stop_process(proc)
-    print(f"Upload set served /health and /predict on {base}")
+    print(f"Upload set served /health, /demo-config and /predict on {base}")
 
 
 def docker_build_and_check(staging: Path, root: Path) -> None:

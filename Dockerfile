@@ -15,6 +15,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY --chown=user:user app ./app
 COPY --chown=user:user src ./src
 COPY --chown=user:user models ./models
+COPY --chown=user:user reports/api_example.json ./reports/api_example.json
 
 USER user
 EXPOSE 7860

@@ -23,8 +23,13 @@ EXPECTED_SPACE_FILES = [
     "README.md",
     "app/__init__.py",
     "app/main.py",
+    "app/web/demo.css",
+    "app/web/demo.js",
+    "app/web/index.html",
+    "app/web/mark.svg",
     "models/metadata.json",
     "models/pm25_model.joblib",
+    "reports/api_example.json",
     "requirements.txt",
     "src/__init__.py",
     "src/aqi.py",
@@ -52,7 +57,9 @@ def test_upload_set_is_only_the_serving_files():
     relative = [path for _, path in iter_shipped_files(ROOT)]
     assert relative == EXPECTED_SPACE_FILES
     assert "data/city_day.csv" not in relative
-    assert not any(path.startswith("reports/") for path in relative)
+    assert [path for path in relative if path.startswith("reports/")] == [
+        "reports/api_example.json"
+    ]
 
 
 def test_stage_space_copies_readme_and_model(tmp_path: Path):
@@ -63,7 +70,8 @@ def test_stage_space_copies_readme_and_model(tmp_path: Path):
     assert readme == source
     assert (tmp_path / "models" / "pm25_model.joblib").is_file()
     assert not (tmp_path / "data").exists()
-    assert not (tmp_path / "reports").exists()
+    assert (tmp_path / "reports" / "api_example.json").is_file()
+    assert not (tmp_path / "reports" / "metrics.json").exists()
 
 
 def test_delete_patterns_never_include_readme():
