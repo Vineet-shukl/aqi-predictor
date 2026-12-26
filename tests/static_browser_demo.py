@@ -26,8 +26,7 @@ def verify():
             requests = []
             errors = []
 
-            def route_request(route, requests=requests):
-                req = route.request
+            def route_request(route, req, *, requests=requests):
                 requests.append((req.method, req.url))
                 if not req.url.startswith(ORIGIN) or req.method != "GET":
                     route.abort()
