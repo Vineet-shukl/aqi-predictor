@@ -2,21 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>India PM2.5 Lab | Historical air-quality forecasting</title>
 <meta name="description" content="Replay a documented Indian city-day PM2.5 ML forecast or provide dated pollution observations. An educational historical model demo, not current air-quality data.">
-<link rel="canonical" href="https://aqi-predictor-ehlp.onrender.com/">
+
 <meta name="theme-color" content="#132d40">
-<link rel="icon" type="image/svg+xml" href="/demo-assets/mark.svg">
-<link rel="stylesheet" href="/demo-assets/demo.css">
-<script src="/demo-assets/demo.js" defer></script>
+<link rel="icon" type="image/svg+xml" href="./mark.svg">
+<link rel="stylesheet" href="./demo.css">
+<script src="./inference.js" defer></script>
+<script src="./demo.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#workspace">Skip to forecast workspace</a>
 <header class="top">
   <nav aria-label="Main navigation">
-    <a class="brand" href="/"><img src="/demo-assets/mark.svg" width="40" height="40" alt=""><span><strong>PM2.5 Lab</strong><small>INDIA · ML DEMO</small></span></a>
-    <div class="navlinks"><a href="#evidence">Model evidence</a><a href="/docs">API docs</a><a href="https://github.com/Vineet-shukl/aqi-predictor">Source ↗</a></div>
+    <a class="brand" href="./"><img src="./mark.svg" width="40" height="40" alt=""><span><strong>PM2.5 Lab</strong><small>INDIA · ML DEMO</small></span></a>
+    <div class="navlinks"><a href="#evidence">Model evidence</a><a href="https://github.com/Vineet-shukl/aqi-predictor#readme">API source</a><a href="https://github.com/Vineet-shukl/aqi-predictor">Source ↗</a></div>
   </nav>
 </header>
 <main class="shell">
@@ -37,7 +39,7 @@
       </svg>
     </div>
   </section>
-  <aside class="notice" role="note"><strong>Historical model, not a live AQI service.</strong> Source dataset covers 2015–2020. Predictions are educational estimates and the AQI number is only the PM2.5 sub-index, not the complete multi-pollutant AQI. Do not use this for health or safety decisions. Check <a href="https://cpcb.nic.in/">official CPCB information</a> for current conditions.</aside>
+  <aside class="notice" role="note"><strong>Historical model, not a live AQI service.</strong> Forecasts run on your device; your observations are not sent to a prediction server. An internet connection is needed to load the page and trained model initially. Source dataset covers 2015–2020. Predictions are educational estimates and the AQI number is only the PM2.5 sub-index, not the complete multi-pollutant AQI. Do not use this for health or safety decisions. Check <a href="https://cpcb.nic.in/">official CPCB information</a> for current conditions.</aside>
   <section id="workspace" class="workspace" aria-label="Forecast workspace">
     <div class="card input-card">
       <div class="section-kicker"><span>01</span> Select observations</div>
@@ -47,7 +49,7 @@
         <button id="custom-mode" type="button" aria-pressed="false">My observations</button>
       </div>
       <p id="mode-note" class="muted">Loading documented example…</p>
-      <noscript><p>This interactive demo requires JavaScript. The documented model and API are available via <a href="/docs">API docs</a> and <a href="https://github.com/Vineet-shukl/aqi-predictor">source</a>.</p></noscript>
+      <noscript><p>This interactive demo requires JavaScript. The documented model and API are available via <a href="https://github.com/Vineet-shukl/aqi-predictor#readme">API source</a> and <a href="https://github.com/Vineet-shukl/aqi-predictor">source</a>.</p></noscript>
       <form id="forecast-form">
         <div class="fields">
           <label for="city">City<select id="city" disabled required><option value="">Loading…</option></select></label>

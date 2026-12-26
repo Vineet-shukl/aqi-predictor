@@ -154,21 +154,20 @@ $("forecast-form").addEventListener("submit",async(event)=>{
   try{payload=mode==="sample"?state.config.sample:customPayload();drawHistory(payload.history);}
   catch(err){emptyResult();clearHistory();status(err.message,true);return;}
   emptyResult();setBusy(true);status("Running the historical model…");
-  const version=++state.requestVersion,controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
+  const version=++state.requestVersion;
   try{
-    const response=await fetch("/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:controller.signal});
-    const data=await response.json();
-    if(!response.ok)throw new Error(typeof data.detail==="string"?data.detail:"Please check the observation dates and values.");
+    const data=window.BrowserPM25.predict(state.forest,payload);
     if(version!==state.requestVersion)return;
-    renderResult(data,mode);status("Forecast calculated. See the model output.");
-  }catch(err){if(version===state.requestVersion){emptyResult();status(err.name==="AbortError"?"The service took too long. Try again when it is available.":err.message||"Forecast unavailable.",true);}}
-  finally{clearTimeout(timeout);setBusy(false);}
+    renderResult(data,mode);status("Forecast calculated on your device. See the model output.");
+  }catch(err){if(version===state.requestVersion){emptyResult();
+    status(err.message||"Forecast unavailable.",true);}}
+  finally{setBusy(false);}
 });
 async function init() {
   try{
-    const response=await fetch("/demo-config",{cache:"no-store"});
-    if(!response.ok)throw new Error("The historical sample is unavailable. Please try again later.");
-    state.config=await response.json();
+    const [response,forest]=await Promise.all([fetch("./demo-config.json"),fetch("./forest.json")]);
+    if(!response.ok||!forest.ok)throw new Error("The historical sample is unavailable. Please try again later.");
+    state.config=await response.json();state.forest=await forest.json();
     $("city").replaceChildren(new Option("Choose city",""),...state.config.cities.map(city=>new Option(city,city)));
     renderEvidence(state.config.model);setMode("sample");setBusy(false);
   }catch(err){state.config=null;status(err.message,true);$("mode-note").textContent="The demo could not load its model information.";$("evidence-note").textContent="Model metadata unavailable.";}
