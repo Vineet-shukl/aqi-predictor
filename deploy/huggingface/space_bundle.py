@@ -1,7 +1,8 @@
 """Files copied into the Hugging Face Docker Space.
 
 The API loads ``models/pm25_model.joblib`` and ``models/metadata.json`` at
-import time. It does not read the CSV or the reports directory.
+import time. It does not read the CSV or any reports except the explicitly shipped
+public historical demo fixture.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ SHIPPED_PATHS = (
     "app",
     "src",
     "models",
+    "reports/api_example.json",
 )
 README_SOURCE = Path("deploy/huggingface/README.md")
 README_DEST = "README.md"
@@ -30,9 +32,7 @@ SKIP_SUFFIXES = {".pyc", ".pyo"}
 
 # Hugging Face Space thumbnail colors.
 # https://huggingface.co/docs/hub/spaces-config-reference
-SPACE_COLORS = frozenset(
-    {"red", "yellow", "green", "blue", "indigo", "purple", "pink", "gray"}
-)
+SPACE_COLORS = frozenset({"red", "yellow", "green", "blue", "indigo", "purple", "pink", "gray"})
 
 # Card license identifiers.
 # https://huggingface.co/docs/hub/repositories-licenses

@@ -2,7 +2,7 @@
 
 Author: **Vineet Shukla**, 3rd-year B.Tech CSE. Portfolio project for data science and machine learning internships.
 
-This repository forecasts **next-day PM2.5** for Indian cities from the public CPCB city-day file (2015-01-01 to 2020-07-01) and maps that concentration to the CPCB PM2.5 sub-index category. It is a historical model, not a live air-quality feed. The intended host is a Render free web service, defined in `render.yaml` and applied once from the Render dashboard. This repository contains no credentials.
+This repository forecasts **next-day PM2.5** for Indian cities from the public CPCB city-day file (2015-01-01 to 2020-07-01) and maps that concentration to the CPCB PM2.5 sub-index category. It is a historical model, not a live air-quality feed. The project is deployed on a Render free web service and includes a browser demo at [India PM2.5 Lab](https://aqi-predictor-ehlp.onrender.com/). This repository contains no credentials.
 
 The API serves a **random forest**, the trained model with the lowest test RMSE. A naive persistence baseline is still in the comparison. It is very strong on daily PM2.5 because of autocorrelation, and the trained models beat it only modestly.
 
@@ -35,7 +35,11 @@ flowchart LR
   end
 ```
 
-`GET /health` and `POST /predict` are served by FastAPI. Interactive docs are at `/docs` (local default `http://127.0.0.1:8000/docs`). After the Render Blueprint is applied, the expected docs URL pattern is https://aqi-predictor.onrender.com/docs. Render assigns the exact subdomain, and it may differ.
+`GET /health` and `POST /predict` are served by FastAPI. The browser demo at `/` replays the recorded Delhi held-out example or lets visitors provide their own dated pollutant observations with no account or external provider. It uses the unchanged prediction endpoint, does not run forecasts automatically, and clearly separates predicted PM2.5, its sub-index, and the recorded actual value for the historical example. The historical training window is 2015–2020; the demo is not current air-quality data or a replacement for official AQI guidance.
+
+- [Interactive demo](https://aqi-predictor-ehlp.onrender.com/)
+- [API documentation](https://aqi-predictor-ehlp.onrender.com/docs)
+- Local: `http://127.0.0.1:8000/` and `/docs`
 
 ## Dataset
 
