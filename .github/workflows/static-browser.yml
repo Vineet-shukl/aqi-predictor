@@ -1,0 +1,44 @@
+name: Static AQI browser inference build
+on:
+  push:
+    branches: ['static/browser-inference']
+  pull_request:
+    paths:
+      - 'deploy/static_browser/**'
+      - 'tests/test_browser_inference.py'
+      - 'tests/static_browser_demo.py'
+      - '.github/workflows/static-browser.yml'
+permissions:
+  contents: read
+jobs:
+  static-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: pip install -r requirements.txt playwright==1.62.0
+      - run: python -m pytest -q tests/test_browser_inference.py
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m tests.static_browser_demo
+      - run: python -m deploy.static_browser.build --out static-site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: static-aqi-site
+          path: static-site/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: static-aqi-browser-screenshots
+          path: static-browser-artifacts/
+          if-no-files-found: warn
+          retention-days: 7
