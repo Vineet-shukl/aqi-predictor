@@ -16,7 +16,7 @@ function emptyResult() {
 }
 function clearHistory() {
   $("history-chart").replaceChildren();
-  $("history-chart").hidden = true;
+  $("history-chart").setAttribute("hidden", "");
   $("empty-history").hidden = false;
   $("history-details").hidden = true;
   $("history-body").replaceChildren();
@@ -55,7 +55,7 @@ function drawHistory(rows) {
   });
   chart.append(svgNode("text",{x:left,y:181,fill:"#587076","font-size":11},ordered[0].date));
   if(ordered.length>1)chart.append(svgNode("text",{x:right,y:181,fill:"#587076","font-size":11,"text-anchor":"end"},ordered[ordered.length-1].date));
-  $("history-chart").hidden=false;$("empty-history").hidden=true;$("history-details").hidden=false;
+  $("history-chart").removeAttribute("hidden");$("empty-history").hidden=true;$("history-details").hidden=false;
   $("history-label").textContent=ordered.length+" observed day"+(ordered.length===1?"":"s");
 }
 function validDate(s) {
